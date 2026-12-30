@@ -1,7 +1,12 @@
-var C='els-v32',F=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
-self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(F)}));self.skipWaiting()});
-self.addEventListener('activate',function(e){e.waitUntil(clients.claim())});
-self.addEventListener('fetch',function(e){var r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
-e.respondWith(fetch(r).then(function(x){if(x.ok){var y=x.clone();caches.open(C).then(function(c){c.put(r,y)})}return x}).catch(function(){return caches.match(r,{ignoreSearch:true})}))});
-
-self.addEventListener('notificationclick',function(e){e.notification.close();e.waitUntil(clients.matchAll({type:'window'}).then(function(l){return l[0]?l[0].focus():clients.openWindow('./')}))});
+const C='cicis-v29';
+const A=['./','index.html','asisten.html','games.js','panda.js','bg-day.svg','bg-home.svg','bg-night.svg','g-bath.gif','g-eat.gif','g-idle.gif','g-play.gif','g-sit.gif','g-sleep.gif','g-wave.gif','p-bamboo.webp','p-boba.webp','p-box.webp','p-cal.webp','p-cheer.webp','p-cry.webp','p-heart.webp','p-hoodie.webp','p-party.webp','p-scooter.webp','p-sit.webp','p-sleep.webp','p-star.webp','p-wave.webp','p-wow.webp','manifest.webmanifest','icon-192.png','icon-512.png'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('cicis-')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);
+ if(r.method!=='GET')return;
+ const font=/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
+ if(u.origin!==location.origin&&!font)return;
+ const net=()=>fetch(r).then(s=>{if(s.ok||s.type==='opaque'){const x=s.clone();caches.open(C).then(c=>c.put(r,x))}return s});
+ if(r.mode==='navigate')e.respondWith(net().catch(()=>caches.match(r).then(m=>m||caches.match('index.html'))));
+ else e.respondWith(caches.match(r).then(m=>m||net()));
+});
